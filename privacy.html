@@ -6,20 +6,61 @@
   <title>Privacy policy · DUO</title>
   <meta name="description" content="How DUO handles personal data on duowebsites.in and in its outreach tools.">
   <meta name="theme-color" content="#f3efe7">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://duowebsites.in/privacy">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <style>
-    .privacy{max-width:720px;margin:0 auto;padding:72px 20px 96px;line-height:1.65}
-    .privacy h1{margin:0 0 8px}
-    .privacy h2{margin:40px 0 8px;font-size:1.2rem}
-    .privacy p,.privacy li{margin:0 0 12px}
-    .privacy ul{padding-left:20px}
-    .privacy a{text-decoration:underline}
-  </style>
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/style.css?v=3.19.0">
+  <script>
+    (function (c) {
+      c.add('js');
+      // Arriving from a page wipe: stay covered until main.js takes over.
+      try {
+        if (sessionStorage.getItem('duo-wipe') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          c.add('is-wiping');
+          setTimeout(function () { c.remove('is-wiping'); }, 2000);
+        }
+      } catch (e) {}
+    })(document.documentElement.classList);
+  </script>
 </head>
-<body>
-  <main class="privacy">
-    <p class="label"><a href="/">DUO</a></p>
+<body class="is-case">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <a class="nav__logo" href="/" aria-label="DUO, home">DUO</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="/#process">Process</a>
+      <a href="/#studio">Studio</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <div class="nav__end">
+      <span class="nav__place">Mumbai <time class="clock" aria-label="Local time in Mumbai"></time></span>
+      <a class="pill" href="https://forms.gle/XCRPEVhUxZXFAvqr5" target="_blank" rel="noopener">Start a project<span class="sr"> (opens the project form in a new tab)</span></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Mobile">
+      <a href="/#work">Work</a>
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="/#process">Process</a>
+      <a href="/#studio">Studio</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <p class="menu__meta"><a href="mailto:admin@duowebsites.in">admin@duowebsites.in</a></p>
+  </div>
+
+  <main class="privacy" id="main">
+    <p class="label">Legal</p>
     <h1 class="heading">Privacy policy</h1>
     <p>Last updated: 26 November 2026</p>
 
@@ -44,5 +85,20 @@
     <h2>Contact</h2>
     <p><a href="mailto:admin@duowebsites.in">admin@duowebsites.in</a></p>
   </main>
+
+  <footer class="footer footer--case">
+    <span>Websites, CRMs and internal tools · Mumbai</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="https://www.instagram.com/duo.websites/" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <span>© <span id="year">2026</span> DUO</span>
+  </footer>
+
+  <script src="/assets/vendor/gsap.min.js?v=3.13.0" defer></script>
+  <script src="/assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
+  <script src="/assets/js/main.js?v=3.19.0" defer></script>
 </body>
 </html>

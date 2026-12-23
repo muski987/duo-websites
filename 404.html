@@ -7,14 +7,77 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f3efe7">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/style.css?v=3.18.0">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/style.css?v=3.19.0">
+  <script>
+    (function (c) {
+      c.add('js');
+      // Arriving from a page wipe: stay covered until main.js takes over.
+      try {
+        if (sessionStorage.getItem('duo-wipe') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          c.add('is-wiping');
+          setTimeout(function () { c.remove('is-wiping'); }, 2000);
+        }
+      } catch (e) {}
+    })(document.documentElement.classList);
+  </script>
 </head>
-<body>
-  <main class="notfound">
+<body class="is-case">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <a class="nav__logo" href="/" aria-label="DUO, home">DUO</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="/#process">Process</a>
+      <a href="/#studio">Studio</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <div class="nav__end">
+      <span class="nav__place">Mumbai <time class="clock" aria-label="Local time in Mumbai"></time></span>
+      <a class="pill" href="https://forms.gle/XCRPEVhUxZXFAvqr5" target="_blank" rel="noopener">Start a project<span class="sr"> (opens the project form in a new tab)</span></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Mobile">
+      <a href="/#work">Work</a>
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="/#process">Process</a>
+      <a href="/#studio">Studio</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <p class="menu__meta"><a href="mailto:admin@duowebsites.in">admin@duowebsites.in</a></p>
+  </div>
+
+  <main class="notfound" id="main">
     <p class="label">Error 404</p>
-    <h1 class="heading">This page<br>isn't built yet.</h1>
+    <h1 class="heading"><span class="line"><span>This page</span></span><span class="line"><span>isn't built yet.</span></span></h1>
     <span class="rule" aria-hidden="true"></span>
-    <a class="link" href="/">Back to DUO</a>
+    <p class="notfound__text">The link may be old, or the address mistyped. These work:</p>
+    <p class="notfound__links"><a class="pill" href="/">Home</a> <a class="pill pill--ghost" href="/#work">See the work</a> <a class="pill pill--ghost" href="/#contact">Contact</a></p>
   </main>
+
+  <footer class="footer footer--case">
+    <span>Websites, CRMs and internal tools · Mumbai</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="/websites">Websites</a>
+      <a href="/crm-and-internal-tools">CRMs &amp; tools</a>
+      <a href="https://www.instagram.com/duo.websites/" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <span>© <span id="year">2026</span> DUO</span>
+  </footer>
+
+  <script src="/assets/vendor/gsap.min.js?v=3.13.0" defer></script>
+  <script src="/assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
+  <script src="/assets/js/main.js?v=3.19.0" defer></script>
 </body>
 </html>

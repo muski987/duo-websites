@@ -11,13 +11,19 @@
   setupNavBackground();
   mumbaiClock();
   cursorPreview();
+  setupBrief();
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) {
     // No autoplaying video for people who asked for less motion; the poster frame stays.
     document.querySelectorAll('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
   }
-  if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
+  mediaToggles();
+  if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
+    // Without the animation library nothing would reveal the headings, so drop the hidden start states.
+    document.documentElement.classList.remove('js', 'is-wiping');
+    return;
+  }
 
   gsap.registerPlugin(ScrollTrigger);
   var ease = 'power3.out';
@@ -100,6 +106,8 @@
     });
   });
 
+  holdHashTarget();
+
   // Fonts change line heights, so measure again once they are in.
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
@@ -113,8 +121,9 @@
     var heroIn = function (delay) {
       return gsap.timeline({ defaults: { ease: ease }, onComplete: done, delay: delay || 0 })
         .to('.hero__letter', { y: 0, yPercent: 0, duration: 1, stagger: 0.08 })
-        .to('.hero__rule', { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, '-=0.5')
-        .to(['.hero__tag', '.hero__label', '.hero__foot', '.nav'], { opacity: 1, duration: 0.6, stagger: 0.05 }, '-=0.3');
+        // The offer, the buttons and the nav arrive with the letters, so nobody waits to learn what DUO does.
+        .to(['.hero__foot', '.nav', '.hero__label', '.hero__tag'], { opacity: 1, duration: 0.6, stagger: 0.05 }, 0.25)
+        .to('.hero__rule', { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 0.6);
     };
 
     var seen = false;
@@ -144,15 +153,15 @@
 
     var tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
     letters.forEach(function (l, i) {
-      tl.set(l, { opacity: 1 }, 0.35 + i * 0.32)
-        .to(fill, { scaleX: (i + 1) / 3 * 0.86, duration: 0.3 }, 0.35 + i * 0.32);
+      tl.set(l, { opacity: 1 }, 0.15 + i * 0.2)
+        .to(fill, { scaleX: (i + 1) / 3 * 0.86, duration: 0.2 }, 0.15 + i * 0.2);
     });
-    tl.addLabel('typed', '+=0.1');
+    tl.addLabel('typed', '+=0.05');
 
-    // Hold on the last letter until the page has loaded (never longer than 2.5 s), then finish the line.
+    // Hold on the last letter until the page has loaded (never longer than 1.2 s), then finish the line.
     var waited = 0;
     tl.call(function check() {
-      if (loaded || waited >= 2.5) return finish();
+      if (loaded || waited >= 1.2) return finish();
       tl.pause();
       waited += 0.1;
       gsap.delayedCall(0.1, check);
@@ -165,14 +174,14 @@
           document.documentElement.style.overflow = '';
         }
       })
-        .to(fill, { scaleX: 1, duration: 0.45, ease: 'power2.inOut' })
-        .to(loader.querySelector('.loader__inner'), { yPercent: -40, opacity: 0, duration: 0.5, ease: 'power2.in' }, '+=0.15')
-        .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' }, '-=0.2')
-        .add(function () { heroIn(); }, '-=0.45');
+        .to(fill, { scaleX: 1, duration: 0.3, ease: 'power2.inOut' })
+        .to(loader.querySelector('.loader__inner'), { yPercent: -40, opacity: 0, duration: 0.35, ease: 'power2.in' }, '+=0.05')
+        .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.75, ease: 'expo.inOut' }, '-=0.2')
+        .add(function () { heroIn(); }, '-=0.5');
     }
   }
 
-  // Work: the five projects stack down the page. Each card loads and plays its site recording
+  // Work: the projects stack down the page. Each card loads and plays its site recording
   // while it is on screen; until then it shows the client's logo.
   function workList() {
     var items = document.querySelectorAll('.reel__item');
@@ -193,12 +202,11 @@
     items.forEach(function (item) { io.observe(item); });
   }
 
-  // Process: a gold line runs through the five steps and lights each one as it passes.
-  // On desktop the section holds the screen for one scroll's length; on a phone the line runs down.
+  // Process: a gold line runs through the six steps and lights each one as it passes.
+  // On desktop the line runs across; on a phone or tablet the steps stack and it runs down.
   function processSteps() {
     var box = document.querySelector('.steps');
     if (!box) return;
-    var section = box.closest('.process');
     var steps = box.querySelectorAll('.step');
     var fill = box.querySelector('.steps__fill');
     box.classList.add('is-live');
@@ -210,7 +218,7 @@
     // Desktop: the line runs across as the steps scroll through. No pin, so the section is only ever on
     // screen once (a pinned copy showed up twice in scrolled screenshots).
     var mm = gsap.matchMedia();
-    mm.add('(min-width: 821px)', function () {
+    mm.add('(min-width: 1024px)', function () {
       ScrollTrigger.create({
         trigger: box,
         start: 'top 80%',
@@ -222,7 +230,7 @@
         }
       });
     });
-    mm.add('(max-width: 820px)', function () {
+    mm.add('(max-width: 1023px)', function () {
       ScrollTrigger.create({
         trigger: box,
         start: 'top 75%',
@@ -287,6 +295,42 @@
       x = e.clientX;
       y = e.clientY;
       if (!raf && box.classList.contains('is-on')) raf = requestAnimationFrame(follow);
+    });
+  }
+
+  // Arriving with a #section link: measuring the page can cancel the browser's own jump and leave the
+  // visitor at the top. Go to the section again after each measure, until they scroll or 3 s pass.
+  function holdHashTarget() {
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    function go() { target.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+    function stop() {
+      ScrollTrigger.removeEventListener('refresh', go);
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) { window.removeEventListener(type, stop); });
+    }
+    ScrollTrigger.addEventListener('refresh', go);
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) { window.addEventListener(type, stop, { passive: true }); });
+    setTimeout(stop, 3000);
+    go();
+  }
+
+  // Case study recordings loop on their own, so each one gets a pause button.
+  function mediaToggles() {
+    document.querySelectorAll('.case-media .project__media video').forEach(function (video) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'media-toggle';
+      function show() {
+        button.textContent = video.paused ? 'Play' : 'Pause';
+        button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' the recording');
+      }
+      button.addEventListener('click', function () {
+        if (video.paused) video.play().catch(function () {}); else video.pause();
+      });
+      video.addEventListener('play', show);
+      video.addEventListener('pause', show);
+      show();
+      video.parentNode.appendChild(button);
     });
   }
 
@@ -358,14 +402,52 @@ function setupMenu() {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
   });
-  window.matchMedia('(min-width: 821px)').addEventListener('change', function (e) {
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
     if (e.matches) setOpen(false);
+  });
+}
+
+// Contact: turns three answers into a message, then opens it in WhatsApp or the visitor's email app.
+// The visitor sends it themselves; this site neither sends nor stores anything.
+function setupBrief() {
+  var form = document.getElementById('brief');
+  if (!form) return;
+  var error = document.getElementById('brief-error');
+  var name = form.elements.name;
+  var about = form.elements.about;
+  form.hidden = false;
+
+  form.addEventListener('input', function () {
+    error.textContent = '';
+    name.removeAttribute('aria-invalid');
+    about.removeAttribute('aria-invalid');
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var who = name.value.trim();
+    var what = about.value.trim();
+    var need = form.elements.need.value;
+    var missing = !who ? name : !what ? about : null;
+    if (missing) {
+      error.textContent = missing === name ? 'Add your name so we know who to reply to.' : 'Add a line about what it should do.';
+      missing.setAttribute('aria-invalid', 'true');
+      missing.focus();
+      return;
+    }
+    var text = "Hi DUO, I'm " + who + '.\n' + (need ? "I'm looking for " + need + '.\n' : '') + '\n' + what;
+    if (e.submitter && e.submitter.value === 'email') {
+      location.href = 'mailto:admin@duowebsites.in?subject=' + encodeURIComponent('Project enquiry from ' + who) +
+        '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+    } else {
+      window.open('https://wa.me/918668202281?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }
   });
 }
 
 // Underline the nav link of the section on screen.
 function setupActiveNav() {
-  var links = document.querySelectorAll('.nav__links a');
+  var links = document.querySelectorAll('.nav__links a[href^="#"]');
   if (!('IntersectionObserver' in window) || !links.length) return;
 
   var observer = new IntersectionObserver(function (entries) {

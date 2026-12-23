@@ -11,8 +11,10 @@ Source for [duowebsites.in](https://duowebsites.in), the site of DUO, a web desi
 ## Structure
 ```
 index.html            Home page: work, services, process, studio, FAQ, contact
+websites.html         Services page: websites
+crm-and-internal-tools.html  Services page: CRMs and internal tools
 work/*.html           One case study page per project
-404.html
+privacy.html, 404.html
 assets/css/style.css  All styles (colours are tokens under :root)
 assets/js/main.js     Motion and video behaviour
 assets/img/, assets/video/
